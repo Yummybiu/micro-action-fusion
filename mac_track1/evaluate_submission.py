@@ -172,11 +172,17 @@ def evaluate(gt_path: Path, pred_path: Path, allow_subset: bool = False) -> dict
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--gt", type=Path, required=True)
-    parser.add_argument("--pred", type=Path, required=True)
-    parser.add_argument("--json-out", type=Path, default=None)
-    parser.add_argument("--allow-subset", action="store_true")
+    parser = argparse.ArgumentParser(
+        description="Score action and body-part predictions by video ID. The mean covers the four F1 scores."
+    )
+    parser.add_argument("--gt", type=Path, required=True,
+                        help="Text file with a video ID and action label per line, e.g. clip.mp4 5.")
+    parser.add_argument("--pred", type=Path, required=True,
+                        help="Prediction CSV with vid and action_pred_1, label or action.")
+    parser.add_argument("--json-out", type=Path, default=None,
+                        help="Also write the metrics to this JSON file.")
+    parser.add_argument("--allow-subset", action="store_true",
+                        help="Allow missing predictions. Unknown video IDs still fail validation.")
     return parser.parse_args()
 
 

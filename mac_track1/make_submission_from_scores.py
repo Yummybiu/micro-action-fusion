@@ -90,12 +90,19 @@ def zip_submission(csv_path: Path, zip_path: Path) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--scores", type=Path, required=True)
-    parser.add_argument("--video-list", type=Path, required=True)
-    parser.add_argument("--out-csv", type=Path, default=Path("outputs/submissions/prediction.csv"))
-    parser.add_argument("--out-zip", type=Path, default=None)
-    parser.add_argument("--body-mode", choices=("mapped", "prob-sum"), default="prob-sum")
+    parser = argparse.ArgumentParser(
+        description="Rank actions and body parts for each video in a single score array."
+    )
+    parser.add_argument("--scores", type=Path, required=True,
+                        help="A NumPy .npy file with one row per video and 52 action scores per row.")
+    parser.add_argument("--video-list", type=Path, required=True,
+                        help="One video ID per line, in the same order as the score rows.")
+    parser.add_argument("--out-csv", type=Path, default=Path("outputs/submissions/prediction.csv"),
+                        help="Write the top five of each ranking (default %(default)s).")
+    parser.add_argument("--out-zip", type=Path, default=None,
+                        help="Also package prediction.csv in a ZIP archive.")
+    parser.add_argument("--body-mode", choices=("mapped", "prob-sum"), default="prob-sum",
+                        help="Sum scores by body part (default) or map the top five actions, allowing repeats.")
     return parser.parse_args()
 
 

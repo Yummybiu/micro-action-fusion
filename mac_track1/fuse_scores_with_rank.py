@@ -108,18 +108,31 @@ def fuse_scores(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--scores", type=Path, required=True)
-    parser.add_argument("--score-format", choices=("npy", "npy-logits"), default="npy")
-    parser.add_argument("--video-list", type=Path, required=True)
-    parser.add_argument("--rank-csv", type=Path, required=True)
-    parser.add_argument("--rank-weight", type=float, default=0.10)
-    parser.add_argument("--temperature", type=float, default=1.0)
-    parser.add_argument("--class-prior-list", type=Path, default=None)
-    parser.add_argument("--prior-alpha", type=float, default=0.0)
-    parser.add_argument("--body-mode", choices=("mapped", "prob-sum"), default="prob-sum")
-    parser.add_argument("--out-csv", type=Path, required=True)
-    parser.add_argument("--out-scores", type=Path, default=None)
+    parser = argparse.ArgumentParser(
+        description="Add top-five action ranks from a CSV to model scores, matching videos by ID."
+    )
+    parser.add_argument("--scores", type=Path, required=True,
+                        help="A .npy array with shape [N, 52].")
+    parser.add_argument("--score-format", choices=("npy", "npy-logits"), default="npy",
+                        help="Use npy for probabilities (default) or npy-logits to apply softmax.")
+    parser.add_argument("--video-list", type=Path, required=True,
+                        help="One video ID per line, in the same order as the score rows.")
+    parser.add_argument("--rank-csv", type=Path, required=True,
+                        help="Submission CSV with action ranks keyed by video ID.")
+    parser.add_argument("--rank-weight", type=float, default=0.10,
+                        help="Scale the bonus for each ranked action (default 0.10).")
+    parser.add_argument("--temperature", type=float, default=1.0,
+                        help="Rescale probabilities before adding ranks (default 1, must be positive).")
+    parser.add_argument("--class-prior-list", type=Path, default=None,
+                        help="Estimate class frequencies from lines like clip.mp4 5 for rank fusion.")
+    parser.add_argument("--prior-alpha", type=float, default=0.0,
+                        help="Divide scores by class frequency raised to this power during rank fusion (default 0).")
+    parser.add_argument("--body-mode", choices=("mapped", "prob-sum"), default="prob-sum",
+                        help="Sum scores by body part (default) or map the top five actions, allowing repeats.")
+    parser.add_argument("--out-csv", type=Path, required=True,
+                        help="Write the top five actions and body parts for each video to this CSV.")
+    parser.add_argument("--out-scores", type=Path, default=None,
+                        help="Save the fused [N, 52] array as a .npy file.")
     return parser.parse_args()
 
 

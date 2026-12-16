@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/Yummybiu/micro-action-fusion/actions/workflows/tests.yml/badge.svg)](https://github.com/Yummybiu/micro-action-fusion/actions/workflows/tests.yml)
 
-MAC 2026 Track 1 用到的微动作识别后处理脚本。输入是每段视频的 52 类动作分数，输出是动作和身体部位各自的前五名。这里没有训练代码、比赛视频或模型权重。
+MAC 2026 Track 1 的微动作识别后处理脚本，用来合并不同模型对同一批视频的预测。每段视频有 52 个动作分数，按身体部位可以归成 7 组。[下面有个例子](#身体部位排名)，排名第一的动作和排名第一的部位分别来自两组。
 
 ## 合并两份预测
 
@@ -11,7 +11,7 @@ python -m pip install numpy
 python demo.py
 ```
 
-[demo.py](demo.py) 用一条合成样本演示部位分数的计算。换成自己的预测时，准备下面三个文件。
+[demo.py](demo.py) 只用一条合成样本。仓库不含训练代码、比赛视频和模型权重。合并自己的预测时，需要准备三个文件。
 
 - `clips.txt` 每行写一个视频文件名。
 - `a.npy` 是动作概率，`b.npy` 是还没做 softmax 的 logits。两者的形状都是 `[N, 52]`。
@@ -53,5 +53,9 @@ Grouped scores -> group 1 (0.45)
 ```bash
 python -m mac_track1.evaluate_submission --gt labels.txt --pred predictions.csv
 ```
+
+`f1_mean` 取动作和部位各自的 macro F1、micro F1 共四项的平均值。Top-5 命中率单独列出。加 `--json-out metrics.json` 可以保存这次评测。
+
+在小样本上看 macro F1 要注意分母。脚本始终按 52 类动作、7 个部位取平均，没出现也没预测到的类别计 0 分。例如只拿 3 个不同动作的视频试跑，全部预测正确时动作的 micro F1 是 1，macro F1 也只有 3/52。
 
 跑[单元测试](tests/test_fusion.py)需要 `pytest`，在仓库根目录执行 `python -m pytest -q`。

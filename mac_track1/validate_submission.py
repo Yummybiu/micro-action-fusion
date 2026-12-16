@@ -82,13 +82,17 @@ def validate_rows(rows: list[dict[str, str]], allow_duplicate_topk: bool) -> lis
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("submission", type=Path)
-    parser.add_argument("--expected-rows", type=int, default=None)
+    parser = argparse.ArgumentParser(
+        description="Check the CSV header, video IDs, label ranges and duplicate top-five entries."
+    )
+    parser.add_argument("submission", type=Path,
+                        help="Prediction CSV with vid and five columns each for action and body ranks.")
+    parser.add_argument("--expected-rows", type=int, default=None,
+                        help="Require one prediction per video for this many videos.")
     parser.add_argument(
         "--allow-duplicate-topk",
         action="store_true",
-        help="Allow repeated labels inside top-5 lists. Official baseline repeats body labels.",
+        help="Allow repeats in either ranking. Use this for mapped body labels.",
     )
     return parser.parse_args()
 
